@@ -2,8 +2,8 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>硬體引導大作戰：控制跌落設備</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>硬件工廠大作戰</title>
   <style>
     * {
       box-sizing: border-box;
@@ -11,95 +11,155 @@
       padding: 0;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", Roboto, sans-serif;
     }
     body {
-      background: #0f172a;
+      background: radial-gradient(circle at center, #1e293b 0%, #070a12 100%);
       color: #f8fafc;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      padding: 12px;
       overflow: hidden;
+      touch-action: none;
     }
+    /* 電腦與 iPad 自適應寬螢幕主容器 */
     #game-container {
       position: relative;
       width: 100%;
-      max-width: 480px;
-      height: 680px;
-      background: #1e293b;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-      border-radius: 16px;
+      max-width: 1060px;
+      height: 100%;
+      max-height: 720px;
+      background: #0f172a;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 25px rgba(56, 189, 248, 0.18);
+      border-radius: 20px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      border: 1px solid #334155;
+      border: 2px solid #334155;
+      transition: transform 0.05s;
     }
 
-    /* 頂部 HUD */
+    /* 頂部工業風寬版 HUD */
     .hud {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 16px;
-      background: #0f172a;
-      border-bottom: 2px solid #334155;
-      font-size: 14px;
-      font-weight: 700;
+      padding: 10px 22px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 3px solid #f59e0b;
+      font-size: 15px;
+      font-weight: 800;
       z-index: 5;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      flex-shrink: 0;
     }
-    .hud-badge { display: flex; align-items: center; gap: 4px; }
-    .score-color { color: #facc15; }
-    .combo-color { color: #38bdf8; }
-    .lives-color { color: #f43f5e; letter-spacing: 2px; }
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hud-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 6px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+    .score-color { color: #facc15; text-shadow: 0 0 8px rgba(250, 204, 21, 0.4); font-size: 16px; }
+    .combo-color { color: #38bdf8; text-shadow: 0 0 8px rgba(56, 189, 248, 0.4); }
+    .db-color { color: #a855f7; font-size: 13px; }
+    .lives-color { color: #f43f5e; letter-spacing: 3px; font-size: 16px; }
+    .sound-btn {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: background 0.15s;
+    }
+    .sound-btn:hover { background: #334155; }
 
     /* Canvas 遊戲畫布 */
-    #gameCanvas {
+    .canvas-wrapper {
       flex: 1;
       width: 100%;
-      background: radial-gradient(circle at center, #1e293b 0%, #0b0f19 100%);
-      display: block;
-      cursor: pointer;
+      position: relative;
+      background: #0b1120;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #gameCanvas:active { cursor: grabbing; }
 
-    /* 底部輔助虛擬按鍵 */
+    /* 底部工業控制面板 */
     .touch-controls {
       display: flex;
-      height: 54px;
+      height: 64px;
       background: #0f172a;
-      border-top: 1px solid #334155;
+      border-top: 2px solid #334155;
       z-index: 5;
+      flex-shrink: 0;
     }
     .ctrl-btn {
       flex: 1;
       border: none;
-      background: #1e293b;
-      color: #94a3b8;
-      font-size: 15px;
-      font-weight: 700;
+      color: #f8fafc;
+      font-size: 17px;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 8px;
       cursor: pointer;
-      transition: background 0.1s;
+      transition: all 0.1s;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.6);
     }
-    .ctrl-btn:active {
-      background: #334155;
-      color: #38bdf8;
+    .ctrl-left {
+      background: linear-gradient(180deg, #0369a1 0%, #0c4a6e 100%);
+      border-right: 2px solid #334155;
     }
-    .ctrl-btn:first-child {
-      border-right: 1px solid #334155;
+    .ctrl-left:active { background: #0284c7; box-shadow: inset 0 0 20px rgba(56,189,248,0.7); }
+    
+    .ctrl-down {
+      flex: 0.5;
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border-right: 2px solid #334155;
+      font-size: 15px;
+      color: #fcd34d;
     }
+    .ctrl-down:active { background: #475569; }
 
-    /* 彈出視窗（登入 / 結算） */
+    .ctrl-right {
+      background: linear-gradient(180deg, #c2410c 0%, #7c2d12 100%);
+    }
+    .ctrl-right:active { background: #ea580c; box-shadow: inset 0 0 20px rgba(251,146,60,0.7); }
+
+    /* 彈出視窗 */
     .modal-overlay {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(9, 13, 22, 0.93);
+      backdrop-filter: blur(8px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -108,151 +168,331 @@
       z-index: 20;
     }
     .modal-overlay.hidden { display: none !important; }
-    h2 { font-size: 24px; color: #38bdf8; margin-bottom: 8px; text-align: center; }
-    p.desc { font-size: 13px; color: #94a3b8; text-align: center; margin-bottom: 20px; line-height: 1.5; }
-
-    .form-group {
+    .modal-card {
       width: 100%;
-      max-width: 280px;
-      margin-bottom: 14px;
+      max-width: 680px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.6);
     }
+    .factory-tag {
+      background: #f59e0b;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 99px;
+      letter-spacing: 1.2px;
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: 28px;
+      color: #38bdf8;
+      margin-bottom: 12px;
+      text-align: center;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+    p.desc {
+      width: 100%;
+      font-size: 14.5px;
+      color: #cbd5e1;
+      text-align: center;
+      margin-bottom: 20px;
+      line-height: 1.7;
+      background: rgba(30, 41, 59, 0.7);
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+    }
+    .badge-in { color: #38bdf8; font-weight: bold; }
+    .badge-out { color: #fb923c; font-weight: bold; }
+    .badge-both { color: #c084fc; font-weight: bold; }
+
+    .form-row {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+      max-width: 480px;
+      margin-bottom: 16px;
+    }
+    .form-group { flex: 1; }
     .form-group label {
       display: block;
       font-size: 13px;
-      color: #cbd5e1;
+      color: #94a3b8;
       margin-bottom: 6px;
+      font-weight: 700;
     }
     .form-group input {
       width: 100%;
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #0b0f19;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #090d16;
       color: #fff;
-      font-size: 15px;
+      font-size: 16px;
       outline: none;
+      transition: border 0.2s;
     }
-    .form-group input:focus { border-color: #38bdf8; }
+    .form-group input:focus { border-color: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.3); }
 
     .btn-main {
-      background: #38bdf8;
-      color: #0f172a;
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      color: #fff;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 17px;
       border: none;
-      border-radius: 10px;
-      padding: 12px 36px;
+      border-radius: 12px;
+      padding: 13px 42px;
       cursor: pointer;
-      margin-top: 10px;
+      margin-top: 6px;
+      box-shadow: 0 4px 15px rgba(234, 88, 12, 0.4);
       transition: all 0.2s;
     }
-    .btn-main:hover { background: #7dd3fc; transform: scale(1.02); }
+    .btn-main:hover { transform: translateY(-2px); filter: brightness(1.1); }
 
     /* 排行榜表格 */
     .table-container {
       width: 100%;
-      max-height: 220px;
+      max-height: 230px;
       overflow-y: auto;
-      margin: 14px 0;
+      margin: 12px 0 18px 0;
       border: 1px solid #334155;
-      border-radius: 8px;
+      border-radius: 10px;
+      background: rgba(9, 13, 22, 0.85);
     }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; }
-    th, td { padding: 8px; border-bottom: 1px solid #334155; }
-    th { background: #1e293b; color: #38bdf8; position: sticky; top: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: center; }
+    th, td { padding: 10px; border-bottom: 1px solid #1e293b; }
+    th { background: #1e293b; color: #f59e0b; position: sticky; top: 0; }
     .gold-rank { color: #facc15; font-weight: bold; }
+
+    /* 小螢幕或直向 iPad 自動微調 */
+    @media (max-width: 768px) {
+      body { padding: 4px; }
+      .hud { padding: 8px 12px; font-size: 13px; }
+      .hud-badge { padding: 4px 8px; }
+      .db-color { display: none; }
+      .ctrl-btn { font-size: 14px; }
+      .modal-card { padding: 20px; }
+      h2 { font-size: 22px; }
+      .form-row { flex-direction: column; gap: 10px; }
+    }
   </style>
 </head>
 <body>
-
   <div id="game-container">
     <!-- 頂部 HUD -->
     <div class="hud">
-      <div class="hud-badge"><span id="hud-user">未登入</span></div>
-      <div class="hud-badge score-color">分: <span id="hud-score">0</span></div>
-      <div class="hud-badge combo-color">連擊: <span id="hud-combo">0</span>x</div>
-      <div class="hud-badge lives-color" id="hud-lives">❤️❤️❤️</div>
+      <div class="hud-left">
+        <div class="hud-badge">👷 <span id="hud-user">未登入</span></div>
+        <div class="hud-badge db-color">📦 題庫: <span id="hud-db-count">42</span> 款硬件</div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-badge score-color">⚡ 績效: <span id="hud-score">0</span></div>
+        <div class="hud-badge combo-color">🔥 連擊: <span id="hud-combo">0</span>x</div>
+        <div class="hud-badge lives-color" id="hud-lives">❤️❤️❤️</div>
+        <button class="sound-btn" id="soundToggle" onclick="toggleMute()" title="切換音效">🔊</button>
+      </div>
     </div>
 
-    <!-- 遊戲畫布 -->
-    <canvas id="gameCanvas" width="480" height="574"></canvas>
+    <!-- 寬螢幕遊戲畫布 (內部解析度 1000 x 560) -->
+    <div class="canvas-wrapper">
+      <canvas id="gameCanvas" width="1000" height="560"></canvas>
+    </div>
 
-    <!-- 底部觸控按鈕 -->
+    <!-- 底部觸控與鍵盤輔助按鈕 -->
     <div class="touch-controls">
-      <button class="ctrl-btn" id="leftBtn">⬅️ 向左引導 (Input)</button>
-      <button class="ctrl-btn" id="rightBtn">向右引導 (Output) ➡️</button>
+      <button class="ctrl-btn ctrl-left" id="leftBtn">⬅️ 導向左方：輸入輸送帶 (Input)</button>
+      <button class="ctrl-btn ctrl-down" id="downBtn">⏬ 加速下落 (Space)</button>
+      <button class="ctrl-btn ctrl-right" id="rightBtn">導向右方：輸出輸送帶 (Output) ➡️</button>
     </div>
 
     <!-- 登入界面 -->
     <div id="loginModal" class="modal-overlay">
-      <h2>🎮 硬體引導大作戰 📥📤</h2>
-      <p class="desc">
-        硬體設備將由上方落下！<br>
-        <b>直接控制掉落物</b>往左或往右移動：<br>
-        【輸入設備】導向<b>左方藍色格</b>，【輸出設備】導向<b>右方橙色格</b>！
-      </p>
-
-      <div class="form-group">
-        <label for="class-name">班別 (Class)</label>
-        <input type="text" id="class-name" placeholder="例如：1A 或 3C" maxlength="6">
+      <div class="modal-card">
+        <span class="factory-tag">HARDWARE FACTORY SORTING SYSTEM</span>
+        <h2>⚙️ 硬件工廠大作戰</h2>
+        <p class="desc">
+          歡迎來到自動化電腦硬件工廠！頂部機械天車將投放 <b>42 種電腦周邊設備</b>：<br>
+          🔹 <span class="badge-in">【輸入設備 Input】</span> 👉 請導向 <b>左方藍色輸送帶</b><br>
+          🔸 <span class="badge-out">【輸出設備 Output】</span> 👉 請導向 <b>右方橙色輸送帶</b><br>
+          🟣 <span class="badge-both">【雙向 I/O 設備 Both】</span> 👉 <b>左右兩邊輸送帶皆可得分！</b><br>
+          <span style="font-size:12.5px; color:#94a3b8;">💡 支援電腦鍵盤 (◀/▶ 或 A/D 移動，<b>空白鍵 Space</b> / ▼ / S 加速)、滑鼠與 iPad 觸控拖曳！</span>
+        </p>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="class-name">班別 (Class)</label>
+            <input type="text" id="class-name" placeholder="例如：1A 或 3C" maxlength="6">
+          </div>
+          <div class="form-group">
+            <label for="class-no">學號 (Class No.)</label>
+            <input type="number" id="class-no" placeholder="例如：15" min="1" max="50">
+          </div>
+        </div>
+        <button class="btn-main" onclick="startPlay()">啟動生產線 🚀</button>
       </div>
-      <div class="form-group">
-        <label for="class-no">學號 (Class No.)</label>
-        <input type="number" id="class-no" placeholder="例如：15" min="1" max="50">
-      </div>
-
-      <button class="btn-main" onclick="startPlay()">開始挑戰</button>
     </div>
 
     <!-- 結算與排行榜界面 -->
     <div id="overModal" class="modal-overlay hidden">
-      <h2 id="over-title">挑戰結束！</h2>
-      <p class="desc" id="over-score-text">最終得分：0 分</p>
-
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>排名</th>
-              <th>班別</th>
-              <th>學號</th>
-              <th>辨別數量</th>
-              <th>最終得分</th>
-            </tr>
-          </thead>
-          <tbody id="boardList"></tbody>
-        </table>
-      </div>
-
-      <div style="display:flex; gap:10px;">
-        <button class="btn-main" onclick="replay()">再玩一次</button>
-        <button class="btn-main" style="background:#475569; color:#fff;" onclick="clearRanks()">清空榜單</button>
+      <div class="modal-card">
+        <span class="factory-tag">PRODUCTION REPORT</span>
+        <h2 id="over-title">🚨 生產線運作結束！</h2>
+        <p class="desc" id="over-score-text" style="margin-bottom:10px; padding:10px;">最終得分：0 分</p>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th>班別</th>
+                <th>學號</th>
+                <th>成功分揀</th>
+                <th>最終績效</th>
+              </tr>
+            </thead>
+            <tbody id="boardList"></tbody>
+          </table>
+        </div>
+        <div style="display:flex; gap:14px;">
+          <button class="btn-main" onclick="replay()">再次執勤 🔄</button>
+          <button class="btn-main" style="background:#475569; box-shadow:none;" onclick="clearRanks()">清空榜單</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    // --- 題庫清單 ---
+    // --- 42 題硬件題庫（純設備名稱，無提示） ---
     const ITEMS_DB = [
-      { name: "機械鍵盤", icon: "⌨️", type: "Input" },
-      { name: "光學滑鼠", icon: "🖱️", type: "Input" },
-      { name: "錄音麥克風", icon: "🎙️", type: "Input" },
-      { name: "條碼掃描槍", icon: "📟", type: "Input" },
-      { name: "視訊攝影機", icon: "📷", type: "Input" },
-      { name: "液晶顯示器", icon: "🖥️", type: "Output" },
-      { name: "彩色印表機", icon: "🖨️", type: "Output" },
-      { name: "立體聲喇叭", icon: "🔊", type: "Output" },
-      { name: "高畫質投影機", icon: "📽️", type: "Output" },
-      { name: "3D 列印機", icon: "🧊", type: "Output" },
-      { name: "觸控螢幕", icon: "📱", type: "Both" },
-      { name: "電競通話耳麥", icon: "🎧", type: "Both" },
-      { name: "VR 頭戴裝置", icon: "🥽", type: "Both" }
+      // 【輸入設備 Input (20款)】
+      { name: "機械鍵盤", eng: "Mechanical Keyboard", icon: "⌨️", type: "Input" },
+      { name: "光學滑鼠", eng: "Optical Mouse", icon: "🖱️", type: "Input" },
+      { name: "電容麥克風", eng: "Condenser Microphone", icon: "🎙️", type: "Input" },
+      { name: "條碼掃描槍", eng: "Barcode Scanner", icon: "📟", type: "Input" },
+      { name: "高清網絡攝影機", eng: "HD Webcam", icon: "📷", type: "Input" },
+      { name: "無線遊戲手掣", eng: "Gamepad Controller", icon: "🎮", type: "Input" },
+      { name: "指紋識別器", eng: "Fingerprint Reader", icon: "🫆", type: "Input" },
+      { name: "繪圖板與感壓筆", eng: "Graphics Tablet", icon: "✍️", type: "Input" },
+      { name: "平台式掃描器", eng: "Flatbed Scanner", icon: "📄", type: "Input" },
+      { name: "飛行搖桿", eng: "Flight Joystick", icon: "🕹️", type: "Input" },
+      { name: "軌跡球滑鼠", eng: "Trackball", icon: "🎱", type: "Input" },
+      { name: "QR Code 掃描器", eng: "QR Code Reader", icon: "📲", type: "Input" },
+      { name: "光學字符識別器", eng: "OCR Scanner", icon: "🔤", type: "Input" },
+      { name: "光學標記閱讀機", eng: "OMR Scanner", icon: "📝", type: "Input" },
+      { name: "RFID 感應讀取器", eng: "RFID Reader", icon: "💳", type: "Input" },
+      { name: "人臉辨識鏡頭", eng: "Facial Recognition Cam", icon: "👤", type: "Input" },
+      { name: "體感動作感應器", eng: "Motion Sensor", icon: "🕺", type: "Input" },
+      { name: "電子溫度感測器", eng: "Temperature Sensor", icon: "🌡️", type: "Input" },
+      { name: "MIDI 音樂鍵盤", eng: "MIDI Controller", icon: "🎹", type: "Input" },
+      { name: "數碼實物投影機", eng: "Document Camera", icon: "🔬", type: "Input" },
+
+      // 【輸出設備 Output (14款)】
+      { name: "電競液晶顯示器", eng: "LCD / OLED Monitor", icon: "🖥️", type: "Output" },
+      { name: "彩色激光打印機", eng: "Color Laser Printer", icon: "🖨️", type: "Output" },
+      { name: "立體聲重低音喇叭", eng: "Stereo Speakers", icon: "🔊", type: "Output" },
+      { name: "高流明投影機", eng: "Digital Projector", icon: "📽️", type: "Output" },
+      { name: "3D 立體打印機", eng: "3D Printer", icon: "🧊", type: "Output" },
+      { name: "大型工程繪圖機", eng: "Large Format Plotter", icon: "🗺️", type: "Output" },
+      { name: "入耳式音樂耳機", eng: "Audio Earphones", icon: "🎵", type: "Output" },
+      { name: "熱感收據打印機", eng: "Thermal Receipt Printer", icon: "🧾", type: "Output" },
+      { name: "點陣式打印機", eng: "Dot Matrix Printer", icon: "📠", type: "Output" },
+      { name: "LED 電子廣告看板", eng: "LED Matrix Display", icon: "🪧", type: "Output" },
+      { name: "凸字點字顯示器", eng: "Braille Display", icon: "⠿", type: "Output" },
+      { name: "電腦蜂鳴警報器", eng: "System Buzzer", icon: "🚨", type: "Output" },
+      { name: "機械人關節馬達", eng: "Robotic Actuator", icon: "🦾", type: "Output" },
+      { name: "智能家居調光燈具", eng: "Smart Light", icon: "💡", type: "Output" },
+
+      // 【雙向輸入／輸出設備 Both (8款)】
+      { name: "平板觸控螢幕", eng: "Touch Screen", icon: "📱", type: "Both" },
+      { name: "電競通話耳麥", eng: "Gaming Headset", icon: "🎧", type: "Both" },
+      { name: "VR 虛擬實境頭盔", eng: "VR Headset", icon: "🥽", type: "Both" },
+      { name: "多功能合一事務機", eng: "All-in-One MFP", icon: "🖨️", type: "Both" },
+      { name: "課室電子互動白板", eng: "Interactive Whiteboard", icon: "🧑‍🏫", type: "Both" },
+      { name: "力回饋賽車方向盤", eng: "Force Feedback Wheel", icon: "🛞", type: "Both" },
+      { name: "智能運動手錶", eng: "Smartwatch", icon: "⌚", type: "Both" },
+      { name: "語音智能音箱", eng: "Smart Speaker", icon: "🗣️", type: "Both" }
     ];
+
+    document.getElementById("hud-db-count").textContent = ITEMS_DB.length;
 
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
+    const container = document.getElementById("game-container");
 
-    // 狀態變量
+    // --- 洗牌袋機制 (確保 42 題不重複輪流出題) ---
+    let itemBag = [];
+    function getNextItemFromBag() {
+      if (itemBag.length === 0) {
+        itemBag = [...ITEMS_DB];
+        for (let i = itemBag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [itemBag[i], itemBag[j]] = [itemBag[j], itemBag[i]];
+        }
+      }
+      return itemBag.pop();
+    }
+
+    // --- Web Audio 合成音效系統 ---
+    let audioCtx = null;
+    let isMuted = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById("soundToggle").textContent = isMuted ? "🔇" : "🔊";
+      document.getElementById("soundToggle").blur();
+    }
+
+    function playSound(type) {
+      if (isMuted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === "spawn") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(560, now + 0.08);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } else if (type === "correct") {
+        osc.type = "triangle";
+        const baseFreq = Math.min(920, 440 + combo * 32);
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.setValueAtTime(baseFreq * 1.25, now + 0.07);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === "wrong") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.linearRampToValueAtTime(90, now + 0.3);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      }
+    }
+
+    // --- 遊戲與工廠視覺狀態變量 ---
     let student = { cls: "", no: "" };
     let score = 0;
     let combo = 0;
@@ -261,26 +501,53 @@
     let isPlaying = false;
     let animationId = null;
 
-    // 當前受控制的跌落物件
     let fallingItem = null;
-    let dropBaseSpeed = 2.2;
-    let particles = [];
-    let feedbackBanner = { text: "", color: "", timer: 0 };
+    let dropBaseSpeed = 2.0;
 
-    // 鍵盤狀態
+    // 工廠環境動畫參數
+    let beltOffset = 0;
+    let gearAngle = 0;
+    let clawX = canvas.width / 2;
+    let clawOpenAngle = 0;
+    let redAlertAlpha = 0;
+    let gateGlow = { side: null, alpha: 0 };
+
+    // 特效陣列
+    let particles = [];
+    let shockwaves = [];
+    let floatingTexts = [];
+    let settledBoxes = [];
+    let feedbackBanner = { text: "", subText: "", color: "", timer: 0 };
+
+    // 寬螢幕背景多組工業齒輪配置
+    const bgGears = [
+      { x: 110, y: 150, r: 62, teeth: 12, speed: 0.007, color: "rgba(30, 41, 59, 0.55)" },
+      { x: 205, y: 215, r: 38, teeth: 8, speed: -0.012, color: "rgba(30, 41, 59, 0.45)" },
+      { x: 890, y: 160, r: 68, teeth: 12, speed: -0.006, color: "rgba(30, 41, 59, 0.55)" },
+      { x: 785, y: 235, r: 42, teeth: 9, speed: 0.011, color: "rgba(30, 41, 59, 0.45)" },
+      { x: 500, y: 220, r: 95, teeth: 16, speed: 0.003, color: "rgba(15, 23, 42, 0.65)" }
+    ];
+
+    // 鍵盤狀態（支援空白鍵 Space 加速下落）
     const keys = { left: false, right: false, down: false };
+
     window.addEventListener("keydown", (e) => {
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
-      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") keys.down = true;
+      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S" || e.code === "Space" || e.key === " ") {
+        if (isPlaying) e.preventDefault();
+        keys.down = true;
+      }
     });
+
     window.addEventListener("keyup", (e) => {
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
-      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") keys.down = false;
+      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S" || e.code === "Space" || e.key === " ") {
+        keys.down = false;
+      }
     });
 
-    // 觸控／滑鼠直接控制跌下物水平位置
     function updateFallingItemX(canvasX) {
       if (!fallingItem) return;
       fallingItem.x = canvasX - fallingItem.w / 2;
@@ -289,48 +556,59 @@
 
     function clampItemPosition() {
       if (!fallingItem) return;
-      if (fallingItem.x < 10) fallingItem.x = 10;
-      if (fallingItem.x + fallingItem.w > canvas.width - 10) fallingItem.x = canvas.width - 10 - fallingItem.w;
+      if (fallingItem.x < 20) fallingItem.x = 20;
+      if (fallingItem.x + fallingItem.w > canvas.width - 20) {
+        fallingItem.x = canvas.width - 20 - fallingItem.w;
+      }
     }
 
+    // 滑鼠與 iPad 觸控直接拖曳定位
     canvas.addEventListener("mousemove", (e) => {
       if (!isPlaying) return;
       const rect = canvas.getBoundingClientRect();
       const scaleX = canvas.width / rect.width;
-      const mouseX = (e.clientX - rect.left) * scaleX;
-      updateFallingItemX(mouseX);
+      updateFallingItemX((e.clientX - rect.left) * scaleX);
     });
+
+    canvas.addEventListener("touchstart", (e) => {
+      if (!isPlaying) return;
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      updateFallingItemX((e.touches[0].clientX - rect.left) * scaleX);
+    }, { passive: false });
 
     canvas.addEventListener("touchmove", (e) => {
       if (!isPlaying) return;
       e.preventDefault();
       const rect = canvas.getBoundingClientRect();
       const scaleX = canvas.width / rect.width;
-      const touchX = (e.touches[0].clientX - rect.left) * scaleX;
-      updateFallingItemX(touchX);
+      updateFallingItemX((e.touches[0].clientX - rect.left) * scaleX);
     }, { passive: false });
 
-    // 底部虛擬按鍵
-    const leftBtn = document.getElementById("leftBtn");
-    const rightBtn = document.getElementById("rightBtn");
-    leftBtn.addEventListener("mousedown", () => keys.left = true);
-    leftBtn.addEventListener("mouseup", () => keys.left = false);
-    leftBtn.addEventListener("touchstart", (e) => { e.preventDefault(); keys.left = true; });
-    leftBtn.addEventListener("touchend", () => keys.left = false);
+    // 底部虛擬按鍵綁定
+    const bindHoldBtn = (id, keyName) => {
+      const btn = document.getElementById(id);
+      btn.addEventListener("mousedown", () => keys[keyName] = true);
+      btn.addEventListener("mouseup", () => keys[keyName] = false);
+      btn.addEventListener("mouseleave", () => keys[keyName] = false);
+      btn.addEventListener("touchstart", (e) => { e.preventDefault(); keys[keyName] = true; });
+      btn.addEventListener("touchend", () => keys[keyName] = false);
+    };
+    bindHoldBtn("leftBtn", "left");
+    bindHoldBtn("rightBtn", "right");
+    bindHoldBtn("downBtn", "down");
 
-    rightBtn.addEventListener("mousedown", () => keys.right = true);
-    rightBtn.addEventListener("mouseup", () => keys.right = false);
-    rightBtn.addEventListener("touchstart", (e) => { e.preventDefault(); keys.right = true; });
-    rightBtn.addEventListener("touchend", () => keys.right = false);
-
-    // 開始遊戲
+    // 啟動遊戲
     function startPlay() {
       const c = document.getElementById("class-name").value.trim().toUpperCase();
       const n = document.getElementById("class-no").value.trim();
       if (!c || !n) {
-        alert("請先輸入班別與學號！");
+        alert("請先輸入班別與學號以登錄工廠系統！");
         return;
       }
+      initAudio();
+
       student = { cls: c, no: n };
       document.getElementById("hud-user").textContent = `${c} (${n})`;
       document.getElementById("loginModal").classList.add("hidden");
@@ -339,8 +617,15 @@
       combo = 0;
       lives = 3;
       passCount = 0;
-      dropBaseSpeed = 2.2;
+      dropBaseSpeed = 2.0;
+      itemBag = [];
       particles = [];
+      shockwaves = [];
+      floatingTexts = [];
+      settledBoxes = [];
+      keys.left = false;
+      keys.right = false;
+      keys.down = false;
       updateHUD();
 
       isPlaying = true;
@@ -349,69 +634,111 @@
     }
 
     function spawnItem() {
-      const template = ITEMS_DB[Math.floor(Math.random() * ITEMS_DB.length)];
+      const template = getNextItemFromBag();
+      const cardW = 210;
+      const cardH = 76;
       fallingItem = {
         name: template.name,
+        eng: template.eng,
         icon: template.icon,
         type: template.type,
-        w: 96,
-        h: 52,
-        x: (canvas.width - 96) / 2, // 從正中央落下
-        y: -50,
-        vx: 8.5,                   // 水平受控移動速度
-        vy: dropBaseSpeed
+        w: cardW,
+        h: cardH,
+        x: (canvas.width - cardW) / 2,
+        y: 44,
+        vx: 11.5,
+        vy: dropBaseSpeed,
+        tilt: 0
       };
+      clawOpenAngle = 0.48;
+      playSound("spawn");
     }
 
     function updateHUD() {
       document.getElementById("hud-score").textContent = score;
       document.getElementById("hud-combo").textContent = combo;
-      document.getElementById("hud-lives").textContent = "❤️".repeat(Math.max(0, lives));
+      document.getElementById("hud-lives").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 3 - lives));
     }
 
-    // 判定設備掉入底部方格
+    function shakeScreen() {
+      container.style.transform = "translate(8px, -5px)";
+      setTimeout(() => container.style.transform = "translate(-8px, 5px)", 45);
+      setTimeout(() => container.style.transform = "translate(5px, 3px)", 90);
+      setTimeout(() => container.style.transform = "translate(0, 0)", 140);
+    }
+
+    // 判定設備落入輸送帶
     function checkLanding() {
       if (!fallingItem) return;
 
-      const triggerY = canvas.height - 84; // 進入底部方格的高度線
-
-      if (fallingItem.y + fallingItem.h >= triggerY) {
+      const beltTopY = canvas.height - 96;
+      if (fallingItem.y + fallingItem.h >= beltTopY) {
         const itemCenterX = fallingItem.x + fallingItem.w / 2;
-        const middleWallStart = canvas.width / 2 - 12;
-        const middleWallEnd = canvas.width / 2 + 12;
+        const middleWallStart = canvas.width / 2 - 22;
+        const middleWallEnd = canvas.width / 2 + 22;
 
         let landedZone = null;
         if (itemCenterX < middleWallStart) {
-          landedZone = "Input"; // 跌入左側輸入格
+          landedZone = "Input";
         } else if (itemCenterX > middleWallEnd) {
-          landedZone = "Output"; // 跌入右側輸出格
+          landedZone = "Output";
         } else {
-          landedZone = "Wall"; // 掉在中央分隔牆
+          landedZone = "Wall";
         }
 
-        const isCorrect = (fallingItem.type === "Both" && (landedZone === "Input" || landedZone === "Output")) ||
-                          (fallingItem.type === landedZone);
+        const isCorrect =
+          (fallingItem.type === "Both" && (landedZone === "Input" || landedZone === "Output")) ||
+          (fallingItem.type === landedZone);
 
         if (isCorrect) {
           combo++;
           passCount++;
           const gain = 100 + combo * 25;
           score += gain;
-          triggerFeedback(`🎯 成功歸類！+${gain}`, "#4ade80");
-          createParticles(itemCenterX, triggerY, "#38bdf8");
-          dropBaseSpeed = Math.min(6.2, dropBaseSpeed + 0.12);
+
+          const typeLabel = fallingItem.type === "Both"
+            ? "雙向 I/O 設備 (Input & Output)"
+            : (fallingItem.type === "Input" ? "輸入設備 (Input)" : "輸出設備 (Output)");
+
+          triggerFeedback(`✅ 分揀正確！+${gain}`, `${fallingItem.name} 屬於【${typeLabel}】`, "#4ade80");
+          const effectColor = landedZone === "Input" ? "#38bdf8" : "#fb923c";
+          createParticles(itemCenterX, beltTopY, effectColor, 26);
+          shockwaves.push({ x: itemCenterX, y: beltTopY, r: 12, alpha: 1, color: effectColor });
+          floatingTexts.push({ x: itemCenterX, y: beltTopY - 18, text: `+${gain}`, color: "#facc15", life: 42 });
+          gateGlow = { side: landedZone, alpha: 0.85 };
+
+          settledBoxes.push({
+            x: fallingItem.x + 30,
+            y: beltTopY - 42,
+            w: 150,
+            h: 42,
+            icon: fallingItem.icon,
+            name: fallingItem.name,
+            vx: landedZone === "Input" ? -4.2 : 4.2,
+            color: effectColor
+          });
+
+          dropBaseSpeed = Math.min(5.6, dropBaseSpeed + 0.1);
+          playSound("correct");
         } else {
           combo = 0;
           lives--;
+          redAlertAlpha = 0.45;
+          shakeScreen();
+          playSound("wrong");
+
           if (landedZone === "Wall") {
-            triggerFeedback("💥 撞上中央分隔區！", "#f97316");
+            triggerFeedback("💥 撞擊中央分揀護欄！", "請提早將設備導向左右兩側輸送帶", "#f97316");
           } else {
-            triggerFeedback(`❌ 分類錯誤！那是${fallingItem.type === 'Input' ? '輸入' : '輸出'}設備`, "#f43f5e");
+            const correctName = fallingItem.type === "Input" ? "左方【輸入產線 Input】" : "右方【輸出產線 Output】";
+            triggerFeedback(`❌ 產線分揀錯誤！`, `${fallingItem.name} 應送往 ${correctName}`, "#f43f5e");
           }
-          createParticles(itemCenterX, triggerY, "#f43f5e");
+          createParticles(itemCenterX, beltTopY, "#f43f5e", 30);
+          floatingTexts.push({ x: itemCenterX, y: beltTopY - 18, text: "ERROR -1❤️", color: "#f43f5e", life: 45 });
         }
 
         updateHUD();
+
         if (lives <= 0) {
           gameOver();
           return;
@@ -420,53 +747,86 @@
       }
     }
 
-    function triggerFeedback(text, color) {
-      feedbackBanner = { text, color, timer: 50 };
+    function triggerFeedback(text, subText, color) {
+      feedbackBanner = { text, subText, color, timer: 70 };
     }
 
-    function createParticles(x, y, color) {
-      for (let i = 0; i < 14; i++) {
+    function createParticles(x, y, color, count = 20) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.8 + Math.random() * 6.5;
         particles.push({
           x, y,
-          vx: (Math.random() - 0.5) * 6,
-          vy: (Math.random() - 0.7) * 5,
-          life: 25,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.2,
+          size: 2.5 + Math.random() * 4,
+          life: 30 + Math.random() * 14,
           color
         });
       }
     }
 
-    // 主遊戲循環
+    // --- 主遊戲繪圖與更新循環 ---
     function gameLoop() {
       if (!isPlaying) return;
 
-      // 1. 玩家操控當前掉落設備
+      beltOffset = (beltOffset + 2.8) % 32;
+      gearAngle += 1;
+      if (clawOpenAngle > 0.05) clawOpenAngle *= 0.92;
+      if (redAlertAlpha > 0) redAlertAlpha -= 0.02;
+      if (gateGlow.alpha > 0) gateGlow.alpha -= 0.04;
+
       if (fallingItem) {
-        if (keys.left) fallingItem.x -= fallingItem.vx;
-        if (keys.right) fallingItem.x += fallingItem.vx;
+        let moving = 0;
+        if (keys.left) { fallingItem.x -= fallingItem.vx; moving = -1; }
+        if (keys.right) { fallingItem.x += fallingItem.vx; moving = 1; }
         clampItemPosition();
 
-        // 垂直下落（支援加速鍵）
-        const currentVy = keys.down ? fallingItem.vy * 2.2 : fallingItem.vy;
+        fallingItem.tilt = moving * 0.07;
+
+        const targetClawX = fallingItem.x + fallingItem.w / 2;
+        clawX += (targetClawX - clawX) * 0.25;
+
+        const isFast = keys.down;
+        const currentVy = isFast ? fallingItem.vy * 2.5 : fallingItem.vy;
         fallingItem.y += currentVy;
+
+        if (isFast && Math.random() < 0.7) {
+          particles.push({
+            x: fallingItem.x + fallingItem.w / 2 + (Math.random() - 0.5) * 65,
+            y: fallingItem.y,
+            vx: (Math.random() - 0.5) * 1.5,
+            vy: -2.5 - Math.random() * 2,
+            size: 3.5,
+            life: 14,
+            color: "#38bdf8"
+          });
+        }
       }
 
-      // 2. 判定落入方格
       checkLanding();
 
-      // 3. 畫面繪製
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      drawBackgroundGrid();
-      drawGoalZones();
+      drawFactoryBackground();
+      drawOverheadCrane();
+      drawConveyorZones();
+      drawSettledBoxes();
       drawFallingItem();
+      drawShockwaves();
       drawParticles();
-      drawFeedback();
+      drawFloatingTexts();
+      drawFeedbackBanner();
+
+      if (redAlertAlpha > 0) {
+        ctx.fillStyle = `rgba(244, 63, 94, ${redAlertAlpha})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
 
       animationId = requestAnimationFrame(gameLoop);
     }
 
-    // 繪製科技風格網格
-    function drawBackgroundGrid() {
+    // 繪製純淨版智慧工廠背景（無提示文字）
+    function drawFactoryBackground() {
       ctx.strokeStyle = "rgba(51, 65, 85, 0.2)";
       ctx.lineWidth = 1;
       for (let x = 0; x < canvas.width; x += 40) {
@@ -475,122 +835,448 @@
         ctx.lineTo(x, canvas.height);
         ctx.stroke();
       }
+      for (let y = 0; y < canvas.height; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      // 兩側工廠斜撐鋼樑
+      ctx.strokeStyle = "rgba(30, 41, 59, 0.7)";
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(20, 20); ctx.lineTo(140, canvas.height - 96);
+      ctx.moveTo(canvas.width - 20, 20); ctx.lineTo(canvas.width - 140, canvas.height - 96);
+      ctx.stroke();
+
+      // 繪製轉動工業齒輪
+      bgGears.forEach(g => {
+        ctx.save();
+        ctx.translate(g.x, g.y);
+        ctx.rotate(gearAngle * g.speed);
+        ctx.fillStyle = g.color;
+        ctx.strokeStyle = "rgba(71, 85, 105, 0.38)";
+        ctx.lineWidth = 3;
+
+        for (let i = 0; i < g.teeth; i++) {
+          ctx.rotate((Math.PI * 2) / g.teeth);
+          ctx.fillRect(-7, -g.r - 10, 14, 12);
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, g.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#0b1120";
+        ctx.beginPath();
+        ctx.arc(0, 0, g.r * 0.38, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 中央垂直分流虛線
+      ctx.save();
+      ctx.strokeStyle = "rgba(71, 85, 105, 0.4)";
+      ctx.setLineDash([8, 8]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(canvas.width / 2, 40);
+      ctx.lineTo(canvas.width / 2, canvas.height - 115);
+      ctx.stroke();
+      ctx.restore();
     }
 
-    // 繪製底部固定輸入與輸出目標格（無提示例子純淨版）
-    function drawGoalZones() {
-      const zoneH = 80;
-      const zoneY = canvas.height - zoneH;
-      const zoneW = canvas.width / 2 - 12;
-
-      // 左邊：📥 輸入目標格
-      ctx.fillStyle = "rgba(2, 132, 199, 0.25)";
+    // 繪製頂部天車軌道與機械夾爪
+    function drawOverheadCrane() {
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, 0, canvas.width, 24);
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(10, zoneY, zoneW - 10, zoneH - 10, 12);
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#0284c7";
+      ctx.moveTo(0, 24);
+      ctx.lineTo(canvas.width, 24);
       ctx.stroke();
+
+      ctx.fillStyle = "#64748b";
+      for (let x = 25; x < canvas.width; x += 50) {
+        ctx.beginPath();
+        ctx.arc(x, 12, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.translate(clawX, 24);
+
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.roundRect(-30, -9, 60, 18, 5);
+      ctx.fill();
+
+      // 左機械爪臂
+      ctx.save();
+      ctx.rotate(clawOpenAngle);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-18, 6);
+      ctx.lineTo(-28, 22);
+      ctx.lineTo(-14, 32);
+      ctx.stroke();
+      ctx.restore();
+
+      // 右機械爪臂
+      ctx.save();
+      ctx.rotate(-clawOpenAngle);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(18, 6);
+      ctx.lineTo(28, 22);
+      ctx.lineTo(14, 32);
+      ctx.stroke();
+      ctx.restore();
 
       ctx.fillStyle = "#38bdf8";
-      ctx.font = "bold 17px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("📥 輸入設備 (Input)", (zoneW) / 2 + 5, zoneY + 44);
-
-      // 右邊：📤 輸出目標格
-      const rightX = canvas.width / 2 + 12;
-      ctx.fillStyle = "rgba(234, 88, 12, 0.25)";
       ctx.beginPath();
-      ctx.roundRect(rightX, zoneY, zoneW - 10, zoneH - 10, 12);
+      ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#ea580c";
-      ctx.stroke();
-
-      ctx.fillStyle = "#fb923c";
-      ctx.font = "bold 17px sans-serif";
-      ctx.fillText("📤 輸出設備 (Output)", rightX + (zoneW - 10) / 2, zoneY + 44);
-
-      // 中央隔離護欄
-      ctx.fillStyle = "#475569";
-      ctx.fillRect(canvas.width / 2 - 4, zoneY - 20, 8, zoneH + 20);
+      ctx.restore();
     }
 
-    // 繪製當前受控的跌落物
+    // 繪製底部左右寬版動態輸送帶（無定義提示文字）
+    function drawConveyorZones() {
+      const beltH = 90;
+      const beltY = canvas.height - beltH;
+      const halfW = canvas.width / 2 - 26;
+
+      // 1. 左側：輸入設備輸送帶
+      drawSingleBelt(14, beltY, halfW, beltH - 8, {
+        mainColor: "#0284c7",
+        title: "📥 輸入設備 (INPUT)",
+        dir: -1,
+        isGlowing: gateGlow.side === "Input" ? gateGlow.alpha : 0
+      });
+
+      // 2. 右側：輸出設備輸送帶
+      const rightX = canvas.width / 2 + 12;
+      drawSingleBelt(rightX, beltY, halfW, beltH - 8, {
+        mainColor: "#ea580c",
+        title: "📤 輸出設備 (OUTPUT)",
+        dir: 1,
+        isGlowing: gateGlow.side === "Output" ? gateGlow.alpha : 0
+      });
+
+      // 3. 中央黃黑工程警示分揀柱
+      const pillarW = 28;
+      const pillarX = canvas.width / 2 - pillarW / 2;
+      const pillarY = beltY - 24;
+      const pillarH = beltH + 16;
+
+      ctx.save();
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(pillarX, pillarY, pillarW, pillarH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.roundRect(pillarX + 3, pillarY + 20, pillarW - 6, pillarH - 24, 4);
+      ctx.clip();
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(pillarX, pillarY, pillarW, pillarH);
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 8;
+      for (let y = pillarY - 20; y < pillarY + pillarH + 20; y += 18) {
+        ctx.beginPath();
+        ctx.moveTo(pillarX - 5, y);
+        ctx.lineTo(pillarX + pillarW + 5, y + 15);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.fillStyle = "#ef4444";
+      ctx.shadowColor = "#ef4444";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(canvas.width / 2, pillarY + 9, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    function drawSingleBelt(x, y, w, h, cfg) {
+      ctx.save();
+
+      if (cfg.isGlowing > 0) {
+        ctx.fillStyle = cfg.mainColor;
+        ctx.globalAlpha = cfg.isGlowing * 0.45;
+        ctx.fillRect(x, y - 40, w, 40);
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = cfg.mainColor;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      // 頂部輸送皮帶履帶動畫
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x + 6, y + 4, w - 12, 20, 6);
+      ctx.clip();
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(x + 6, y + 4, w - 12, 20);
+
+      ctx.strokeStyle = cfg.mainColor;
+      ctx.lineWidth = 3.5;
+      const shift = (beltOffset * cfg.dir + 32) % 32;
+      for (let bx = x - 32 + shift; bx < x + w + 32; bx += 32) {
+        ctx.beginPath();
+        ctx.moveTo(bx, y + 4);
+        ctx.lineTo(bx + (cfg.dir * 10), y + 24);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 轉動滾輪軸承
+      const wheelCount = 5;
+      for (let i = 0; i < wheelCount; i++) {
+        const wheelX = x + 28 + (i * (w - 56) / (wheelCount - 1));
+        ctx.save();
+        ctx.translate(wheelX, y + 14);
+        ctx.rotate(gearAngle * 0.06 * cfg.dir);
+        ctx.fillStyle = "#475569";
+        ctx.beginPath();
+        ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(-5, -1.5, 10, 3);
+        ctx.restore();
+      }
+
+      // 僅置中顯示區域名稱
+      ctx.textAlign = "center";
+      ctx.fillStyle = cfg.mainColor === "#0284c7" ? "#38bdf8" : "#fb923c";
+      ctx.font = "900 20px sans-serif";
+      ctx.fillText(cfg.title, x + w / 2, y + 58);
+
+      ctx.restore();
+    }
+
+    // 繪製已分揀完成並在輸送帶上滑走的貨箱
+    function drawSettledBoxes() {
+      for (let i = settledBoxes.length - 1; i >= 0; i--) {
+        const b = settledBoxes[i];
+        b.x += b.vx;
+
+        ctx.save();
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(b.x, b.y, b.w, b.h, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = "20px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(b.icon, b.x + 12, b.y + 27);
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText(b.name, b.x + 42, b.y + 26);
+        ctx.restore();
+
+        if (b.x + b.w < -40 || b.x > canvas.width + 40) {
+          settledBoxes.splice(i, 1);
+        }
+      }
+    }
+
+    // 繪製高畫質金屬科技膠囊掉落設備
     function drawFallingItem() {
       if (!fallingItem) return;
 
-      // 投影輔助導向線
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
-      ctx.setLineDash([4, 4]);
+      const centerX = fallingItem.x + fallingItem.w / 2;
+      const centerY = fallingItem.y + fallingItem.h / 2;
+      const beltTopY = canvas.height - 96;
+
+      let guideColor = "#38bdf8";
+      if (centerX > canvas.width / 2 + 22) guideColor = "#fb923c";
+      else if (centerX >= canvas.width / 2 - 22) guideColor = "#f43f5e";
+
+      // 1. 雷射掃描投影光束
+      const beamGrad = ctx.createLinearGradient(centerX, fallingItem.y + fallingItem.h, centerX, beltTopY);
+      beamGrad.addColorStop(0, "rgba(56, 189, 248, 0.25)");
+      beamGrad.addColorStop(1, "rgba(56, 189, 248, 0.02)");
+      ctx.fillStyle = beamGrad;
+      ctx.fillRect(fallingItem.x + 18, fallingItem.y + fallingItem.h, fallingItem.w - 36, beltTopY - (fallingItem.y + fallingItem.h));
+
+      ctx.strokeStyle = guideColor;
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(fallingItem.x + fallingItem.w / 2, fallingItem.y + fallingItem.h);
-      ctx.lineTo(fallingItem.x + fallingItem.w / 2, canvas.height - 80);
+      ctx.moveTo(centerX, fallingItem.y + fallingItem.h);
+      ctx.lineTo(centerX, beltTopY);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 物件本體（發光懸浮卡片）
-      ctx.shadowColor = "#38bdf8";
-      ctx.shadowBlur = 10;
-      ctx.fillStyle = "#1e293b";
+      // 2. 繪製傾斜旋轉的科技貨箱本體
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.rotate(fallingItem.tilt);
+
+      const hw = fallingItem.w / 2;
+      const hh = fallingItem.h / 2;
+
+      ctx.shadowColor = guideColor;
+      ctx.shadowBlur = 16;
+      const cardGrad = ctx.createLinearGradient(0, -hh, 0, hh);
+      cardGrad.addColorStop(0, "#334155");
+      cardGrad.addColorStop(0.5, "#1e293b");
+      cardGrad.addColorStop(1, "#0f172a");
+
+      ctx.fillStyle = cardGrad;
       ctx.beginPath();
-      ctx.roundRect(fallingItem.x, fallingItem.y, fallingItem.w, fallingItem.h, 10);
+      ctx.roundRect(-hw, -hh, fallingItem.w, fallingItem.h, 14);
       ctx.fill();
       ctx.shadowBlur = 0;
 
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.8;
+      ctx.strokeStyle = guideColor;
       ctx.stroke();
 
-      // 控制箭頭提示
-      ctx.fillStyle = "#64748b";
-      ctx.font = "10px sans-serif";
-      ctx.fillText("◀ 控制方向 ▶", fallingItem.x + fallingItem.w / 2, fallingItem.y - 6);
+      // 頂部工業裝飾條
+      ctx.fillStyle = guideColor;
+      ctx.beginPath();
+      ctx.roundRect(-hw + 28, -hh, fallingItem.w - 56, 4.5, 2);
+      ctx.fill();
 
-      // 圖標與名稱
+      // 四角金屬鉚釘
+      ctx.fillStyle = "#94a3b8";
+      [[-hw + 8, -hh + 8], [hw - 8, -hh + 8], [-hw + 8, hh - 8], [hw - 8, hh - 8]].forEach(([rx, ry]) => {
+        ctx.beginPath();
+        ctx.arc(rx, ry, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 左側大型高畫質圖示區
+      ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+      ctx.beginPath();
+      ctx.roundRect(-hw + 12, -hh + 11, 54, 54, 10);
+      ctx.fill();
+
+      ctx.font = "33px sans-serif";
       ctx.textAlign = "center";
-      ctx.font = "20px sans-serif";
-      ctx.fillText(fallingItem.icon, fallingItem.x + fallingItem.w / 2, fallingItem.y + 24);
+      ctx.textBaseline = "middle";
+      ctx.fillText(fallingItem.icon, -hw + 39, 2);
 
-      ctx.font = "bold 13px sans-serif";
+      // 右側中英文設備名稱
+      ctx.textAlign = "left";
       ctx.fillStyle = "#f8fafc";
-      ctx.fillText(fallingItem.name, fallingItem.x + fallingItem.w / 2, fallingItem.y + 44);
+      ctx.font = "900 16.5px sans-serif";
+      ctx.fillText(fallingItem.name, -hw + 76, -7);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 11.5px sans-serif";
+      ctx.fillText(fallingItem.eng, -hw + 76, 13);
+
+      ctx.restore();
     }
 
-    // 繪製粒子效果
+    function drawShockwaves() {
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += 4;
+        sw.alpha -= 0.04;
+        if (sw.alpha <= 0) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = sw.alpha;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     function drawParticles() {
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
+        p.vy += 0.16;
         p.life--;
+
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
 
         if (p.life <= 0) particles.splice(i, 1);
       }
     }
 
-    // 繪製反饋提示文字
-    function drawFeedback() {
-      if (feedbackBanner.timer > 0) {
-        feedbackBanner.timer--;
-        ctx.fillStyle = feedbackBanner.color;
-        ctx.font = "bold 18px sans-serif";
+    function drawFloatingTexts() {
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 1.4;
+        ft.life--;
+
+        ctx.save();
+        ctx.fillStyle = ft.color;
+        ctx.font = "900 18px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(feedbackBanner.text, canvas.width / 2, 70);
+        ctx.globalAlpha = Math.min(1, ft.life / 15);
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
       }
     }
 
-    // 結算與保存
+    // 繪製頂部中央教學反饋橫幅
+    function drawFeedbackBanner() {
+      if (feedbackBanner.timer > 0) {
+        feedbackBanner.timer--;
+        ctx.save();
+        ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+        ctx.strokeStyle = feedbackBanner.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(canvas.width / 2 - 210, 42, 420, 56, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = feedbackBanner.color;
+        ctx.font = "900 17px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(feedbackBanner.text, canvas.width / 2, 65);
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText(feedbackBanner.subText, canvas.width / 2, 86);
+        ctx.restore();
+      }
+    }
+
+    // --- 結算與排行榜儲存 ---
     function gameOver() {
       isPlaying = false;
       cancelAnimationFrame(animationId);
 
-      document.getElementById("over-score-text").textContent = 
-        `學員：${student.cls} (${student.no}) ｜ 正確歸類：${passCount} 個 ｜ 最終得分：${score} 分`;
+      document.getElementById("over-score-text").innerHTML =
+        `作業員：<b>${student.cls} (${student.no})</b> ｜ 成功分揀：<b>${passCount} 件</b> ｜ 總績效：<b style="color:#facc15;">${score} 分</b>`;
 
       saveRecord(student.cls, student.no, passCount, score);
       renderBoard();
@@ -598,31 +1284,32 @@
     }
 
     function saveRecord(cls, no, count, finalScore) {
-      let data = JSON.parse(localStorage.getItem("io_guide_records") || "[]");
+      let data = JSON.parse(localStorage.getItem("io_factory_wide_records") || "[]");
       data.push({ cls, no, count, score: finalScore });
       data.sort((a, b) => b.score - a.score);
       data = data.slice(0, 10);
-      localStorage.setItem("io_guide_records", JSON.stringify(data));
+      localStorage.setItem("io_factory_wide_records", JSON.stringify(data));
     }
 
     function renderBoard() {
       const tbody = document.getElementById("boardList");
       tbody.innerHTML = "";
-      const data = JSON.parse(localStorage.getItem("io_guide_records") || "[]");
+      const data = JSON.parse(localStorage.getItem("io_factory_wide_records") || "[]");
 
       if (data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:#64748b;">暫無排行榜資料</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#64748b;">暫無工廠分揀紀錄</td></tr>`;
         return;
       }
 
       data.forEach((item, index) => {
         const tr = document.createElement("tr");
         const rankClass = index === 0 ? "gold-rank" : "";
+        const medal = index === 0 ? "🥇 " : index === 1 ? "🥈 " : index === 2 ? "🥉 " : "";
         tr.innerHTML = `
-          <td class="${rankClass}">${index + 1}</td>
+          <td class="${rankClass}">${medal}${index + 1}</td>
           <td>${item.cls}</td>
           <td>${item.no}</td>
-          <td>${item.count} 個</td>
+          <td>${item.count} 件</td>
           <td style="color:#facc15; font-weight:bold;">${item.score}</td>
         `;
         tbody.appendChild(tr);
@@ -630,8 +1317,8 @@
     }
 
     function clearRanks() {
-      if (confirm("確定清空本機的所有成績記錄嗎？")) {
-        localStorage.removeItem("io_guide_records");
+      if (confirm("確定清空本機的所有工廠分揀成績嗎？")) {
+        localStorage.removeItem("io_factory_wide_records");
         renderBoard();
       }
     }
